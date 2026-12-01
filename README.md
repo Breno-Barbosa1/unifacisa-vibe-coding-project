@@ -10,21 +10,34 @@ Requisitos completos em [PRD.md](./PRD.md).
 ## Como rodar o backend
 
 ```bash
-# banco de dados
+# 1. banco de dados (na raiz do projeto)
+cp .env.example .env        # Windows (cmd): copy .env.example .env
+# edite o .env e defina POSTGRES_PASSWORD
 docker compose up -d
 
-# dependências e variáveis de ambiente
+# 2. dependências e variáveis de ambiente
 cd backend
-cp .env.example .env
+cp .env.example .env        # Windows (cmd): copy .env.example .env
+# edite o backend/.env: mesma senha do banco no DATABASE_URL,
+# JWT_SECRET e as senhas do seed
 npm install
 
-# servidor (http://localhost:3000)
+# 3. tabelas e dados iniciais
+npx prisma migrate dev
+npm run seed
+
+# 4. servidor (http://localhost:3000)
 npm run dev
 ```
 
 Teste rápido: `curl http://localhost:3000/api/saude` deve responder `{"status":"ok"}`.
 
+O seed cria os usuários `dono@estoquefacil.com` e `atendente@estoquefacil.com`
+(senhas definidas no `.env`) e três categorias.
+
 ## Testes
+Com o banco no ar, migrações aplicadas e seed executado:
+
 ```bash
 cd backend
 npm test
