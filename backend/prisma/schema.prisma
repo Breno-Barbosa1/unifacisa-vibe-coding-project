@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Perfil {
+  DONO
+  ATENDENTE
+}
+
+enum TipoMovimentacao {
+  ENTRADA
+  SAIDA
+}
+
+model Usuario {
+  id            Int                   @id @default(autoincrement())
+  nome          String                @db.VarChar(100)
+  email         String                @unique @db.VarChar(150)
+  senhaHash     String                @map("senha_hash") @db.VarChar(255)
+  perfil        Perfil
+  ativo         Boolean               @default(true)
+  vendas        Venda[]
+  movimentacoes MovimentacaoEstoque[]
+
+  @@map("usuario")
+}
+
+model Categoria {
+  id       Int       @id @default(autoincrement())
+  nome     String    @unique @db.VarChar(80)
+  produtos Produto[]
+
+  @@map("categoria")
+}
+
+model Produto {
+  id            Int                   @id @default(autoincrement())
+  nome          String                @db.VarChar(120)
+  categoriaId   Int?                  @map("categoria_id")
+  categoria     Categoria?            @relation(fields: [categoriaId], references: [id])
+  precoCusto    Decimal               @map("preco_custo") @db.Decimal(10, 2)
+  precoVenda    Decimal               @map("preco_venda") @db.Decimal(10, 2)
+  quantidade    Int                   @default(0)
+  estoqueMinimo Int                   @default(0) @map("estoque_minimo")
+  ativo         Boolean               @default(true)
+  itens         ItemVenda[]
+  movimentacoes MovimentacaoEstoque[]
+
+  @@index([nome])
+  @@map("produto")
+}
+
+model Fornecedor {
+  id            Int                   @id @default(autoincrement())
+  nome          String                @db.VarChar(120)
+  telefone      String?               @db.VarChar(20)
+  ativo         Boolean               @default(true)
+  movimentacoes MovimentacaoEstoque[]
+
+  @@map("fornecedor")
+}
+
+model Venda {
+  id            Int                   @id @default(autoincrement())
+  usuarioId     Int                   @map("usuario_id")
+  usuario       Usuario               @relation(fields: [usuarioId], references: [id])
+  dataHora      DateTime              @default(now()) @map("data_hora")
+  total         Decimal               @db.Decimal(10, 2)
+  itens         ItemVenda[]
+  movimentacoes MovimentacaoEstoque[]
+
+  @@index([dataHora])
+  @@map("venda")
+}
+
+model ItemVenda {
+  id            Int     @id @default(autoincrement())
+  vendaId       Int     @map("venda_id")
+  venda         Venda   @relation(fields: [vendaId], references: [id])
+  produtoId     Int     @map("produto_id")
+  produto       Produto @relation(fields: [produtoId], references: [id])
+  quantidade    Int
+  precoUnitario Decimal @map("preco_unitario") @db.Decimal(10, 2)
+  subtotal      Decimal @db.Decimal(10, 2)
+
+  @@index([produtoId])
+  @@map("item_venda")
+}
+
+model MovimentacaoEstoque {
+  id           Int              @id @default(autoincrement())
+  produtoId    Int              @map("produto_id")
+  produto      Produto          @relation(fields: [produtoId], references: [id])
+  tipo         TipoMovimentacao
+  quantidade   Int
+  fornecedorId Int?             @map("fornecedor_id")
+  fornecedor   Fornecedor?      @relation(fields: [fornecedorId], references: [id])
+  usuarioId    Int              @map("usuario_id")
+  usuario      Usuario          @relation(fields: [usuarioId], references: [id])
+  vendaId      Int?             @map("venda_id")
+  venda        Venda?           @relation(fields: [vendaId], references: [id])
+  dataHora     DateTime         @default(now()) @map("data_hora")
+
+  @@index([produtoId, dataHora])
+  @@map("movimentacao_estoque")
+}
