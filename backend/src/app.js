@@ -30,6 +30,7 @@ app.use('/api/auth', require('./modules/auth/auth.routes'));
 app.use('/api/produtos', require('./modules/produtos/produtos.routes'));
 app.use('/api/categorias', require('./modules/categorias/categorias.routes'));
 app.use('/api/estoque', require('./modules/estoque/estoque.routes'));
+app.use('/api/vendas', require('./modules/vendas/vendas.routes'));
 
 app.use((req, res, next) => next(new AppError(404, 'ROTA_NAO_ENCONTRADA', 'Rota não encontrada.')));
 app.use(errorHandler);
