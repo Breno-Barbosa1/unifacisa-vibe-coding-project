@@ -1,0 +1,10 @@
+{
+  "name": "EstoqueFácil",
+  "short_name": "EstoqueFácil",
+  "description": "Controle simples de estoque e vendas para pequenos comércios",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d4ed8",
+  "icons": [{ "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
