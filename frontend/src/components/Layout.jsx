@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 const ITENS = [
   { to: '/', label: 'Painel', end: true },
+  { to: '/produtos', label: 'Produtos' },
 ];
 
 export default function Layout() {
