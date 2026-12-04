@@ -25,6 +25,7 @@ export default function Painel() {
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
+        <Link to="/vender" className="btn-primario sm:col-span-3">Nova venda</Link>
         <Link to="/produtos" className="btn-secundario">Produtos</Link>
         {ehDono && (
           <Link to="/estoque/entrada" className="btn-secundario">Entrada de estoque</Link>
